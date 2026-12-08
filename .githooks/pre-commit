@@ -13,7 +13,7 @@ set -euo pipefail
 FIXER="vendor/bin/php-cs-fixer"
 if [ -x "$FIXER" ]; then
     # 스테이징된 PHP 파일만 추출 (Added·Copied·Modified·Renamed)
-    STAGED_PHP="$(git diff --cached --name-only --diff-filter=ACMR -- '*.php')"
+    STAGED_PHP="$(git -c core.quotepath=false diff --cached --name-only --diff-filter=ACMR -- '*.php')"
     if [ -n "$STAGED_PHP" ]; then
         # 설정의 finder(app·tests) 와 교집합만 처리 — 그 외 경로는 자동 무시된다.
         # --config 미지정 시 php-cs-fixer 는 여러 경로를 받으면 "config parameter is required"
@@ -28,7 +28,7 @@ fi
 
 # ── Dart: dart format 자동 적용 (app-mobile) ──
 if command -v dart >/dev/null 2>&1; then
-    STAGED_DART="$(git diff --cached --name-only --diff-filter=ACMR -- '*.dart')"
+    STAGED_DART="$(git -c core.quotepath=false diff --cached --name-only --diff-filter=ACMR -- '*.dart')"
     if [ -n "$STAGED_DART" ]; then
         # dart format 은 파일 경로를 받아 제자리 수정한다.
         # shellcheck disable=SC2086
