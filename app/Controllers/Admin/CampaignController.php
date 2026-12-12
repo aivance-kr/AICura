@@ -513,7 +513,7 @@ class CampaignController extends BaseAdminController
             $paths = [];
 
             foreach ($dImages as $file) {
-                if ($file !== null && $file->isValid() && ! $file->hasMoved() && $this->isAllowedImage($file)) {
+                if ($file->isValid() && ! $file->hasMoved() && $this->isAllowedImage($file)) {
                     $newName = $file->getRandomName();
                     $file->move($uploadPath, $newName);
                     $paths[] = 'campaigns/' . $newName;
