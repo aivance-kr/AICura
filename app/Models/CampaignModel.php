@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use CodeIgniter\Database\BaseBuilder;
+use CodeIgniter\Database\BaseConnection;
 use CodeIgniter\Model;
 use RuntimeException;
 
@@ -398,6 +399,8 @@ class CampaignModel extends Model
      *
      * 검수 미완료(pending·rejected) 이벤트는 의료광고법 저촉 가능성으로 노출을 금지한다(이슈 #137).
      * status(캠페인 게재)와 review_status(검수)는 독립 축이므로 둘 다 충족해야 노출된다.
+     *
+     * @param BaseBuilder<BaseConnection<mixed, mixed>> $builder
      */
     private function applyConsumerFilters(BaseBuilder $builder, string $alias = 'c'): void
     {

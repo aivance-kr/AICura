@@ -38,7 +38,7 @@ while read -r _local_ref local_sha remote_ref remote_sha; do
     else
         range="$remote_sha..$local_sha"
     fi
-    changed+=$'\n'"$(git diff --name-only "$range" 2>/dev/null || true)"
+    changed+=$'\n'"$(git -c core.quotepath=false diff --name-only "$range" 2>/dev/null || true)"
 done
 
 # stdin 이 비어있으면(수동 실행 등) 현재 브랜치 기준으로 동일 정책 적용
@@ -46,7 +46,7 @@ if [ "$lines_read" -eq 0 ]; then
     current_branch="$(git symbolic-ref --short HEAD 2>/dev/null || true)"
     [ "$current_branch" = "main" ] && block_main
     should_check=1
-    changed="$(git diff --name-only origin/dev...HEAD 2>/dev/null || true)"
+    changed="$(git -c core.quotepath=false diff --name-only origin/dev...HEAD 2>/dev/null || true)"
 fi
 
 if [ "$should_check" -eq 0 ]; then

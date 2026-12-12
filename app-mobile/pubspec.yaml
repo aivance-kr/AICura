@@ -16,7 +16,7 @@ dependencies:
   # 상태 관리
   provider: ^6.1.2
   # 무한 스크롤 등 유틸
-  intl: ^0.19.0
+  intl: ^0.20.3
   # 이벤트 상세 HTML 리치 렌더링
   flutter_html: ^3.0.0
   # 약관·개인정보 외부 링크 열기
@@ -26,6 +26,9 @@ dependencies:
   firebase_messaging: ^16.4.3
   # 포그라운드 알림 표시(시스템 트레이)
   flutter_local_notifications: ^22.0.1
+
+  # Material 위젯 — Flutter 3.50 에서 material.dart 가 deprecated 되어 독립 패키지로 분리됨
+  material_ui: ^1.13.0
 
 dev_dependencies:
   flutter_test:

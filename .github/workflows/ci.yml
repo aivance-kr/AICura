@@ -71,9 +71,21 @@ jobs:
         run: |
           docker rm -f -v "$MYSQL_CONTAINER" >/dev/null 2>&1 || true
           docker network create "$MYSQL_NETWORK"
-          docker network connect "$MYSQL_NETWORK" "$(hostname)"
+          # 러너가 브리지 네트워크 컨테이너면 전용 네트워크에 같이 붙여 이름으로 접속한다.
+          # network_mode: host 러너는 $(hostname) 이 호스트 이름이라 컨테이너가 아니므로
+          # (docker network connect 가 "No such container"로 실패) 연결을 건너뛰고
+          # 호스트 127.0.0.1 임시 포트로 접속한다.
+          if docker inspect "$(hostname)" >/dev/null 2>&1; then
+            docker network connect "$MYSQL_NETWORK" "$(hostname)"
+            HOST_PORT=""
+            echo "DB_HOST=$MYSQL_CONTAINER" >> "$GITHUB_ENV"
+            echo "DB_PORT=3306" >> "$GITHUB_ENV"
+          else
+            HOST_PORT="-p 127.0.0.1::3306"
+          fi
           docker run -d --name "$MYSQL_CONTAINER" \
             --network "$MYSQL_NETWORK" \
+            $HOST_PORT \
             -e MYSQL_DATABASE=aicura \
             -e MYSQL_USER=aicura \
             -e MYSQL_PASSWORD='Aicura@2026!Dev' \
@@ -94,6 +106,10 @@ jobs:
             echo "::error::MySQL 이 60초 안에 준비되지 않았습니다"
             docker logs "$MYSQL_CONTAINER" 2>&1 | tail -20
             exit 1
+          fi
+          if [ -n "$HOST_PORT" ]; then
+            echo "DB_HOST=127.0.0.1" >> "$GITHUB_ENV"
+            echo "DB_PORT=$(docker port "$MYSQL_CONTAINER" 3306/tcp | head -n1 | sed 's/.*://')" >> "$GITHUB_ENV"
           fi
 
       - name: PHP 8.4+ 보장 (러너 이미지 편차 대응)
@@ -149,8 +165,8 @@ jobs:
           {
             echo "app.baseURL = http://localhost:8300/"
             echo "JWT_SECRET = ci-test-secret-key-please-change-32chars-min"
-            echo "database.default.hostname = ${MYSQL_CONTAINER}"
-            echo "database.default.port = 3306"
+            echo "database.default.hostname = ${DB_HOST}"
+            echo "database.default.port = ${DB_PORT}"
             echo "database.default.database = aicura"
             echo "database.default.username = aicura"
             echo "database.default.password = Aicura@2026!Dev"
@@ -175,8 +191,9 @@ jobs:
         # Linux 러너의 GNU sed 문법. -i 뒤에 백업 확장자를 붙이지 않는다(BSD sed와 다름).
         run: |
           sed -i \
-            -e "s#name=\"database.tests.hostname\" value=\"localhost\"#name=\"database.tests.hostname\" value=\"${MYSQL_CONTAINER}\"#" \
-            phpunit.dist.xml
+            -e "s#name=\"database.tests.hostname\" value=\"localhost\"#name=\"database.tests.hostname\" value=\"${DB_HOST}\"#" \
+            -e "s#name=\"database.tests.port\" value=\"3306\"#name=\"database.tests.port\" value=\"${DB_PORT}\"#" \
+             phpunit.dist.xml
 
       - name: 단위·DB 테스트 및 커버리지 (PHPUnit)
         env:

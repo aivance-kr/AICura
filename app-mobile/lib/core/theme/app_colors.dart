@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 뷰니(BEAUNI) 디자인 시스템 색상 토큰.
 ///
