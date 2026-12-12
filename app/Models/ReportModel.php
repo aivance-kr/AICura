@@ -357,7 +357,7 @@ class ReportModel extends Model
             ->get()
             ->getResultArray();
 
-        return array_values(array_map(static fn (array $r): int => (int) $r['hospital_id'], $rows));
+        return array_map(static fn (array $r): int => (int) $r['hospital_id'], $rows);
     }
 
     /**
