@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'core/network/api_client.dart';
@@ -133,6 +133,11 @@ class _AicuraAppState extends State<AicuraApp> {
         title: '뷰니',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light(),
+        // flutter_html 등 구 material.dart 를 쓰는 패키지가 새 테마를 찾도록 호환 브리지를 씌운다.
+        // 의존 패키지가 material_ui 로 옮겨가면 제거한다.
+        builder: (context, child) =>
+            // ignore: deprecated_member_use
+            MaterialUiCompatibilityBridge(child: child!),
         // 첫 화면은 항상 메인 셸(홈 탭). 로그인은 신청·찜·마이페이지에서만 요구한다.
         home: const MainShell(),
       ),
