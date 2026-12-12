@@ -2,7 +2,7 @@
 //
 // 앱 루트(AicuraApp)는 보안 저장소·네트워크 플러그인에 의존하므로
 // 위젯 테스트에서 직접 펌프하지 않는다. 여기서는 최소 렌더링만 검증한다.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
