@@ -165,8 +165,8 @@ jobs:
           {
             echo "app.baseURL = http://localhost:8300/"
             echo "JWT_SECRET = ci-test-secret-key-please-change-32chars-min"
-            echo "database.default.hostname = ${MYSQL_CONTAINER}"
-            echo "database.default.port = 3306"
+            echo "database.default.hostname = ${DB_HOST}"
+            echo "database.default.port = ${DB_PORT}"
             echo "database.default.database = aicura"
             echo "database.default.username = aicura"
             echo "database.default.password = Aicura@2026!Dev"
@@ -191,8 +191,9 @@ jobs:
         # Linux 러너의 GNU sed 문법. -i 뒤에 백업 확장자를 붙이지 않는다(BSD sed와 다름).
         run: |
           sed -i \
-            -e "s#name=\"database.tests.hostname\" value=\"localhost\"#name=\"database.tests.hostname\" value=\"${MYSQL_CONTAINER}\"#" \
-            phpunit.dist.xml
+            -e "s#name=\"database.tests.hostname\" value=\"localhost\"#name=\"database.tests.hostname\" value=\"${DB_HOST}\"#" \
+            -e "s#name=\"database.tests.port\" value=\"3306\"#name=\"database.tests.port\" value=\"${DB_PORT}\"#" \
+             phpunit.dist.xml
 
       - name: 단위·DB 테스트 및 커버리지 (PHPUnit)
         env:
