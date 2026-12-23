@@ -81,19 +81,18 @@ Linux 러너 전환 이후 `services:`(서비스 컨테이너)로 `mysql:8.0` �
 
 > 새 PHP 코드는 PHPStan level 6 통과 + 관련 PHPUnit 테스트가 그린이어야 배포 PR 의 CI 를 통과한다. 새 기능에는 `tests/` 테스트를 함께 작성한다. 로컬에서 동일 검증은 위 `.githooks/pre-push` 또는 `composer check` 로 직접 수행한다.
 
-### self-hosted 러너에서 돈다
+### CI 는 GitHub 호스팅 러너, 배포는 self-hosted 러너
 
-GitHub 호스팅 러너(`ubuntu-latest`)가 아니라 **조직(`aivance-kr`) 공용 self-hosted 러너 1대**(Linux, X64)로 돈다. `ci.yml`·`deploy.yml` 모두 `runs-on: [self-hosted, Linux, X64]` 로 같은 러너를 공유한다. 계기는 GitHub 계정 결제 문제로 호스팅 러너 잡이 아예 시작되지 못하는 상태(`The job was not started because recent account payments have failed or your spending limit needs to be increased.`)를 실제 배포 PR(#216)에서 겪었기 때문이다.
+CI(`ci.yml`)의 모든 잡은 GitHub 호스팅 러너(`runs-on: ubuntu-latest`)에서 돈다. 공개 저장소라 포크 PR 코드가 조직 self-hosted 러너에서 실행되지 않게 하기 위해서다 — CI 잡을 self-hosted 로 되돌리지 않는다. 배포(`deploy.yml`)만 조직 self-hosted 러너를 쓴다.
 
-> 이전에는 저장소별로 로컬 Mac 을 self-hosted 러너로 등록해 썼으나(`AIFid`·`AIPicto`·AICura 각자 launchd LaunchAgent), 이후 조직 계정(`aivance-kr`)의 **Linux 러너 1대를 여러 저장소가 공유**하는 구성으로 전환했다. 저장소 단위 등록이 아니라 **조직 단위 등록**이므로, 새 저장소를 추가해도 러너를 또 만들 필요는 없다 — 워크플로의 `runs-on` 라벨만 `[self-hosted, Linux, X64]` 로 맞추면 된다.
-
+- **외부 PR 승인**: 포크 PR 은 워크플로 파일의 `runs-on` 도 바꿀 수 있다. 외부 기여자의 실행을 승인하기 전에 `.github/workflows/` 변경이 있는지 먼저 확인한다.
+- **러너 상태**: 매 실행이 새 VM 이다. PHP 8.5·확장은 잡 첫 스텝에서 설치한다.
+- **MySQL**: `docker run` 으로 실행별 전용 네트워크에 직접 띄우고, 잡에서 접속 주소를 확인해 쓴다. 고정 호스트 포트는 쓰지 않으며 `if: always()` 스텝으로 정리한다.
 - **러너 관리**: GitHub Actions 러너 배포 스크립트의 `svc.sh` 는 OS를 자동 감지해 Linux 에서는 systemd 서비스로 등록한다(macOS 의 launchd 와 동일 인터페이스) — `./svc.sh status|stop|start` 로 제어. 정확한 설치 경로·서비스명은 러너를 등록한 인프라 담당자에게 확인한다(**확인 필요 — 문서에 반영 안 됨**).
-- **MySQL**: Linux self-hosted 러너는 GitHub Actions `services:`(서비스 컨테이너)를 지원해 `backend` 잡에서 `docker run`/수동 정리 스텝을 걷어내고 `services.mysql` 로 옮겼다. 호스트 포트는 고정하지 않고(`ports: [3306]`) Docker가 빈 포트를 임의 할당하게 해, 러너 1대를 공유하는 다른 저장소 CI 컨테이너와 충돌하지 않는다 — 실제 포트는 `${{ job.services.mysql.ports['3306'] }}` 로 읽는다. 헬스체크(`mysqladmin ping`)가 끝나야 다음 스텝이 시작되므로 별도 polling 루프가 필요 없다.
 - **sed 문법**: 러너가 Linux 라 `sed` 는 GNU sed 다. `sed -i -e '...' file` 형태를 쓴다(macOS BSD sed 의 `sed -i '' -e '...' file` 문법은 쓰지 않는다).
 - **SSH 배포 스텝은 그대로 유지**: Linux 러너에서는 `appleboy/ssh-action`(Docker 컨테이너 액션) 도 쓸 수 있게 됐지만, 얻는 이득이 없고 `deploy.yml` 의 수동 ssh 방식은 pty 미할당 등 과거 사고(AIPicto)로 다져진 검증된 구현이라 **의도적으로 바꾸지 않았다**. 바꾸려면 pty·타임아웃 동작을 새 러너에서 별도로 검증해야 한다.
 - **`run:` 안에서 heredoc 쓸 때 주의**: YAML block scalar(`|`)는 첫 내용 줄의 들여쓰기를 기준으로 "공통 들여쓰기만" 제거한다. `<<'EOF'` 같은 heredoc 종료 마커는 실제 실행되는 스크립트에서 다른 본문 줄과 정확히 같은 들여쓰기(따라서 YAML 이 벗겨낸 뒤엔 flush-left)여야 한다 — 한 칸이라도 어긋나면 heredoc 이 닫히지 않고 다음 스텝 내용까지 표준입력으로 삼켜 배포가 멈춘다.
 - **재등록**: 조직 러너 재등록이 필요하면 `gh api -X POST orgs/aivance-kr/actions/runners/registration-token --jq .token` 으로 토큰을 발급받아 `./config.sh --url https://github.com/aivance-kr --token <TOKEN> --replace` 실행(저장소 단위가 아닌 **조직 단위 URL**).
-- **호스팅 러너로 되돌리려면**: 결제 문제가 해결됐다면 `ci.yml`·`deploy.yml` 의 `runs-on` 을 `ubuntu-latest` 로 되돌린다(MySQL `services:`·SSH 스텝은 이미 호스팅 Linux 러너와도 호환되므로 그대로 둬도 된다).
 
 ## CD (배포)
 
@@ -101,7 +100,7 @@ GitHub 호스팅 러너(`ubuntu-latest`)가 아니라 **조직(`aivance-kr`) 공
 
 - **트리거**: `main` push + `workflow_dispatch`(수동·롤백)
 - **동시성**: `deploy-production` 그룹 — 배포 동시 실행 1개, `cancel-in-progress: false`
-- **러너**: `[self-hosted, Linux, X64]` (ci.yml 과 동일 이유·동일 조직 러너). `appleboy/ssh-action` 을 쓸 수도 있지만, 검증된 기존 방식대로 러너 내장 `ssh` 클라이언트로 직접 접속하는 `run:` 스텝을 유지한다. `sudo -n systemctl reload apache2` 가 상시 프로세스라 pty 를 할당하면 SSH 세션이 끝나지 않으므로 `-t`/`-tt` 없이 접속한다.
+- **러너**: `[self-hosted, Linux, X64]` (조직 공용 러너). `appleboy/ssh-action` 을 쓸 수도 있지만, 검증된 기존 방식대로 러너 내장 `ssh` 클라이언트로 직접 접속하는 `run:` 스텝을 유지한다. `sudo -n systemctl reload apache2` 가 상시 프로세스라 pty 를 할당하면 SSH 세션이 끝나지 않으므로 `-t`/`-tt` 없이 접속한다.
 - **대상**: Ubuntu + 아파치 + PHP-FPM(`php8.5-fpm`) 단일 서버
 
 ### 배포 절차 (서버 SSH 실행)
