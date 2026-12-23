@@ -20,7 +20,9 @@ class SampleAppUserSeeder extends Seeder
     public function run(): void
     {
         date('Y-m-d H:i:s');
-        $password = password_hash('password1234', PASSWORD_DEFAULT);
+        $plainPassword = bin2hex(random_bytes(12));
+        $password      = password_hash($plainPassword, PASSWORD_DEFAULT);
+        echo "새로 만드는 샘플 계정의 비밀번호(지금만 표시): {$plainPassword}" . PHP_EOL;
 
         $rows = $this->buildUsers();
 

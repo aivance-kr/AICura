@@ -135,10 +135,10 @@ GitHub 호스팅 러너(`ubuntu-latest`)가 아니라 **조직(`aivance-kr`) 공
 
 ### 배포 후 — 기본 관리자 계정 (최초 1회)
 
-배포에는 마이그레이션만 포함되고 **시더는 자동 실행되지 않는다.** 관리자 계정(`admin@aicura.com` / `user_type=401`)이 없으면 서버에서 한 번 실행한다(재실행 안전).
+배포에는 마이그레이션만 포함되고 **시더·관리자 생성은 실행하지 않는다.** 저장소에 적힌 비밀번호는 누구나 볼 수 있으므로 고정 비밀번호 관리자 시더를 되살리지 않는다. 관리자(`user_type=401`)는 서버의 앱 폴더에서 만든다(임시 비밀번호 1회 출력, 재발급은 `--reset`).
 
 ```bash
-cd <DEPLOY_PATH> && php spark db:seed AdminUserSeeder
+php spark admin:create me@example.com
 ```
 
 ### 브랜치 삭제 방지
