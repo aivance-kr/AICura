@@ -86,20 +86,16 @@ make serve-spark  # CI4 내장 서버 (포트 8300)
 
 ### 기본 관리자 계정
 
-마이그레이션 후 시더로 기본 관리자 계정(`user_type = 401`)을 생성한다.
+기본 관리자 계정은 없다. 마이그레이션 후 아래 명령이 관리자(`user_type = 401`)를 만들고 임시 비밀번호를 한 번만 출력한다(이메일은 본인 것으로 바꾼다).
 
 ```bash
-php spark db:seed AdminUserSeeder
+php spark admin:create me@example.com
 ```
 
-| 항목 | 값 |
-|------|-----|
-| 이메일 | `admin@aicura.com` |
-| 비밀번호 | `Admin@2026!` |
-| user_type | `401` (관리자) |
+비밀번호를 잊었으면 같은 명령에 `--reset` 을 붙인다.
 
-- 재실행 안전 — 이미 있으면 건너뛴다(비밀번호 덮어쓰기 없음).
-- **운영 환경에서는 최초 로그인 후 반드시 비밀번호를 변경**한다.
+- 이미 있는 이메일이면 아무것도 바꾸지 않고 멈춘다.
+- 로그인 후 설정 화면에서 비밀번호를 바꾼다.
 
 ---
 
@@ -225,7 +221,7 @@ AICura/
 │   ├── Commands/           — swagger:generate · reports:generate-ai · logs:* · leads:analyze · reviews:analyze
 │   ├── Database/
 │   │   ├── Migrations/
-│   │   └── Seeds/          — AdminUserSeeder 등
+│   │   └── Seeds/          — 샘플 데이터 시더
 │   ├── Views/              — admin / portal / web / reports / api
 │   └── Config/             — Routes.php · Filters.php 등
 ├── app-mobile/             — Flutter 소비자 앱
@@ -528,11 +524,11 @@ sudo chmod -R 2775 <DEPLOY_PATH>/writable   # 2xxx = setgid: 새 파일이 www-d
 
 ### 배포 후 — 기본 관리자 계정 생성 (최초 1회)
 
-배포에는 마이그레이션만 포함되고 **시더는 자동 실행되지 않는다.** 최초 배포 후 관리자
-계정이 없으면 서버에서 한 번 실행한다(재실행 안전 — 이미 있으면 건너뜀).
+배포는 관리자 계정을 만들지 않는다. 서버의 앱 폴더에서 한 번 실행하고, 출력된 임시 비밀번호로
+로그인해 바꾼다.
 
 ```bash
-cd <DEPLOY_PATH> && php spark db:seed AdminUserSeeder
+php spark admin:create me@example.com
 ```
 
 ---

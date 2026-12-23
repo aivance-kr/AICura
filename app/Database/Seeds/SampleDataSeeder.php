@@ -60,7 +60,9 @@ class SampleDataSeeder extends Seeder
      */
     private function insertUsers(string $now): array
     {
-        $password = password_hash('password1234', PASSWORD_DEFAULT);
+        $plainPassword = bin2hex(random_bytes(12));
+        $password      = password_hash($plainPassword, PASSWORD_DEFAULT);
+        echo "새로 만드는 샘플 계정의 비밀번호(지금만 표시): {$plainPassword}" . PHP_EOL;
 
         // 대행사 계정 2건
         $this->db->table('users')->insert([
