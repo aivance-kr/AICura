@@ -488,10 +488,12 @@ flutter analyze && flutter test
 
 | 시크릿 | 용도 |
 |--------|------|
-| `DEPLOY_HOST` | 서버 IP/도메인 |
+| `TS_OAUTH_CLIENT_ID` | Tailscale 자격 증명의 Client ID |
+| `TS_AUDIENCE` | Tailscale 자격 증명의 Audience |
+| `SSH_TAILNET_HOST` | 운영 서버의 Tailscale IP |
+| `SSH_HOST_FINGERPRINT` | 서버 SSH 호스트 키의 ECDSA 지문(`SHA256:...`) |
 | `DEPLOY_USER` | SSH 계정 |
 | `DEPLOY_SSH_KEY` | 배포용 개인키 (전체 내용) |
-| `DEPLOY_PORT` | SSH 포트 |
 | `DEPLOY_PATH` | 서버 프로젝트 경로 (예: `/var/www/aicura`) |
 
 ### 서버 사전 준비 (한 번만)
