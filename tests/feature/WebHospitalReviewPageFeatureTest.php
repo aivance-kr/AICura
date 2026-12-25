@@ -119,6 +119,20 @@ final class WebHospitalReviewPageFeatureTest extends CIUnitTestCase
     /**
      * [H2] 병원 상세 — 비활성 404
      */
+    public function testHospitalShowListsDepartmentNames(): void
+    {
+        $db = db_connect();
+        $db->table('departments')->insert(['code' => 'web_show_dept', 'name' => '웹상세진료과']);
+        $db->table('department_hospital')->insert(['department_id' => $db->insertID(), 'hospital_id' => $this->hospitalId]);
+
+        $result = $this->get('hospitals/' . $this->hospitalId);
+
+        $result->assertStatus(200);
+        $result->assertSee('웹상세진료과');
+        // JSON-LD 는 비ASCII 를 \uXXXX 로 적는다
+        $this->assertStringContainsString((string) json_encode('웹상세진료과'), (string) $result->response()->getBody());
+    }
+
     public function testHospitalShowInactiveReturns404(): void
     {
         db_connect()->table('hospitals')->update(['status' => 'inactive'], ['id' => $this->hospitalId]);
