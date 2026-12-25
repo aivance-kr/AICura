@@ -38,6 +38,11 @@ class DemoExtraSeeder extends Seeder
             $status = $statuses[$i % count($statuses)];
             $date   = $this->ago(50 - $i * 5);
             $card   = $i % 2 === 1;
+            // 계약·입금·결제가 같은 날이어야 대시보드의 월별 차트와 결제 목록이 서로 맞는다
+            $this->db->table('contract_orders')->where('id', $order['id'])
+                ->update(['created_at' => $date, 'updated_at' => $date, 'deposit_date' => $date]);
+            $this->db->table('deposits')->where('contract_order_id', $order['id'])->where('status', 2)
+                ->update(['created_at' => $date, 'updated_at' => $date]);
             $this->db->table('payments')->insert([
                 'hospital_id'       => $order['hospital_id'],
                 'contract_id'       => $order['contract_id'],

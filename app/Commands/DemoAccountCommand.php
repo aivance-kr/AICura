@@ -93,7 +93,7 @@ class DemoAccountCommand extends BaseCommand
             'password'          => password_hash($password, PASSWORD_DEFAULT),
             'user_type'         => $profile['user_type'],
             'is_agency_account' => $profile['is_agency_account'],
-            'is_dormant'        => 0,
+            'is_dormant'        => 1, // 1 이 비휴면(반전 의미)
             'is_active'         => 1,
         ]);
 

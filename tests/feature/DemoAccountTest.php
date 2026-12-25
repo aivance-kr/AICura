@@ -25,6 +25,7 @@ final class DemoAccountTest extends DemoTestCase
 
             $this->request('POST', $account['path'], $account)->assertRedirectTo("/{$area}/dashboard");
             $this->request('GET', $screen)->assertStatus(200);
+            $this->assertSame(1, (int) $this->demoUser($label)['is_dormant'], '1 이 비휴면이다');
         }
 
         $links = db_connect()->table('advertisers');
