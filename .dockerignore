@@ -1,0 +1,14 @@
+.git
+.env
+.env.*
+vendor
+writable/*
+public/uploads/*
+!public/uploads/index.html
+.claude
+.worktrees
+node_modules
+build
+.trail
+app-mobile
+tmp
