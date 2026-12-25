@@ -7,6 +7,8 @@ namespace Config;
 use App\Filters\AdminAuthFilter;
 use App\Filters\AdminSuperAuthFilter;
 use App\Filters\AuthContextFilter;
+use App\Filters\DemoGuardFilter;
+use App\Filters\DemoSessionFilter;
 use App\Filters\JwtAuthFilter;
 use App\Filters\OptionalJwtAuthFilter;
 use App\Filters\PortalAuthFilter;
@@ -50,6 +52,8 @@ class Filters extends BaseFilters
         'jwt_optional'  => OptionalJwtAuthFilter::class,
         'portal_auth'   => PortalAuthFilter::class,
         'ratelimit'     => RateLimitFilter::class,
+        'demo_guard'    => DemoGuardFilter::class,
+        'demo_session'  => DemoSessionFilter::class,
     ];
 
     /**
@@ -90,6 +94,8 @@ class Filters extends BaseFilters
      */
     public array $globals = [
         'before' => [
+            // 라우트별 인증 필터보다 먼저 돌아, 지난번 개방 때의 데모 로그인을 푼다
+            'demo_session',
             // 'honeypot',
             'csrf' => ['except' => ['api/*']],
             // 'invalidchars',
@@ -127,5 +133,13 @@ class Filters extends BaseFilters
     public array $filters = [
         // 공개 로그 수집 엔드포인트 — IP 당 분당 60회 (이슈 #115)
         'ratelimit' => ['before' => ['api/v1/logs']],
+        // 데모 모드에서 관리자에게도 막는 경로(데모 모드가 아니면 아무것도 하지 않는다)
+        'demo_guard' => ['before' => ['api', 'api/*', 'indexnow-key.txt', 'BingSiteAuth.xml']],
+        // 데모 모드에서 화면은 보여 주고 저장·AI 호출만 막는 경로
+        'demo_guard:write' => ['before' => [
+            'admin/settings/*', 'portal/profile', 'portal/profile/*', 'admin/users/*',
+            'admin/campaigns/suggest-copy', 'admin/reports/ai/generate',
+            'admin/reviews/*/recheck', 'admin/boards/*/reanalyze',
+        ]],
     ];
 }

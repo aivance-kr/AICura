@@ -62,6 +62,9 @@ class HospitalPageController extends BaseWebController
             throw PageNotFoundException::forPageNotFound($e->getMessage());
         }
 
+        // 서비스는 API 용으로 진료과를 id·code·name 행으로 준다. 화면과 JSON-LD 에는 이름만 쓴다
+        $hospital['departments'] = array_column((array) $hospital['departments'], 'name');
+
         $name = (string) $hospital['name'];
 
         return $this->render('web/hospitals/show', [
